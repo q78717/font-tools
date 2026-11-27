@@ -10,7 +10,8 @@ def _check_font(a):
     from .checks import check_font
     bad = 0
     for path in a.fonts:
-        fails = check_font(path, glyphset=a.glyphset, kern_pairs=a.kern or (), min_line_height=a.min_line_height)
+        fails = check_font(path, glyphset=a.glyphset, kern_pairs=a.kern or (), min_line_height=a.min_line_height,
+                           skip=a.skip or ())
         print(f"{path}: font checks ok" if not fails else f"{path}: {len(fails)} font check(s) failed")
         bad += len(fails)
     return 1 if bad else 0
@@ -51,6 +52,8 @@ def main(argv=None):
                    help="pair that must kern (repeatable; default AV To LT Yo)")
     p.add_argument("--no-kern", dest="kern", action="store_const", const=[], help="skip the kerning check")
     p.add_argument("--min-line-height", type=float, default=1.2, help="in em; 0 skips the check")
+    p.add_argument("--skip", action="append", choices=("ink", "zones", "short-segments", "jaggy", "ccmp", "marks"),
+                   help="leave out a check the design accepts (repeatable)")
     p.set_defaults(func=_check_font, kern=None)
 
     p = sub.add_parser("check-shaping", help="compare HarfBuzz glyph output with expected names")

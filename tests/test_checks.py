@@ -33,3 +33,13 @@ def test_short_and_jaggy_segments():
     rec = [("moveTo", ((0, 0),)), ("lineTo", ((100, 0),)), ("lineTo", ((0, 10),)), ("closePath", ())]
     _, jaggy = checks.outline_problems(rec)
     assert jaggy
+
+
+def test_skip_leaves_out_named_checks(bad_font):
+    assert checks.check_font(bad_font, kern_pairs=(), skip=("ink",)) == []
+
+
+def test_skip_rejects_unknown_names(font):
+    import pytest
+    with pytest.raises(ValueError):
+        checks.check_font(font, skip=("nope",))

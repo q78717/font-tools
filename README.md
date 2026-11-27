@@ -22,7 +22,7 @@ Nothing in this repo is needed to compile the fonts.
 `requirements.in` / `requirements.txt`:
 
 ```
-font-tools @ git+https://github.com/q78717/font-tools@v0.2.0
+font-tools @ git+https://github.com/q78717/font-tools@v0.3.0
 ```
 
 `Makefile` (the family keeps `help`, `venv` and `clean`; the rest comes from the include):
@@ -47,7 +47,7 @@ endif
 on: { workflow_dispatch: {}, pull_request: {}, push: { branches: [main] } }
 jobs:
   build:
-    uses: q78717/font-tools/.github/workflows/build.yml@v0.2.0
+    uses: q78717/font-tools/.github/workflows/build.yml@v0.3.0
 ```
 
 `pages.yml` and `release.yml` work the same way. `release.yml` takes `family` and `version`, and the caller grants the permissions (`pages: write` + `id-token: write`, or `contents: write`).
@@ -67,6 +67,7 @@ Keep `requirements.txt`, including the font-tools pin, the same in every family 
 
 ```
 font-tools check-font fonts/ttf/Vektra-Regular.ttf --glyphset GF_Latin_Core
+font-tools check-font fonts/ttf/Arclight-*.ttf --kern To --skip short-segments
 font-tools check-shaping sources/tools/monogram_cases.json fonts/ttf/Rondel-Regular.ttf
 font-tools grid fonts/ttf/Vektra-Regular.ttf out/grid.png --all --guide 700 --guide 480
 font-tools proof fonts/ttf/Vektra-Regular.ttf out/proof.png 72 "AVATAR" "Type"

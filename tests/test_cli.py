@@ -16,6 +16,7 @@ def test_makefile_prints_shared_targets(capsys):
 def test_check_font_exit_codes(font, bad_font):
     assert cli.main(["check-font", font, "--kern", "AV"]) == 0
     assert cli.main(["check-font", bad_font, "--no-kern"]) == 1
+    assert cli.main(["check-font", bad_font, "--no-kern", "--skip", "ink"]) == 0
 
 
 def test_check_shaping(font, tmp_path):

@@ -101,8 +101,17 @@ def glyphset_unicodes(name):
     return set(glyphsets.unicodes_per_glyphset(name))
 
 
-def check_font(path, glyphset=None, kern_pairs=KERN_PAIRS, min_line_height=1.2):
-    """Run the checks on the font at `path`. Returns the list of failure messages."""
+SKIPPABLE = ("ink", "zones", "short-segments", "jaggy", "ccmp", "marks")
+
+
+def check_font(path, glyphset=None, kern_pairs=KERN_PAIRS, min_line_height=1.2, skip=()):
+    """Run the checks on the font at `path`. Returns the list of failure messages.
+
+    `skip` names checks to leave out (see SKIPPABLE), for findings a design accepts.
+    """
+    unknown = set(skip) - set(SKIPPABLE)
+    if unknown:
+        raise ValueError(f"unknown check(s) to skip: {sorted(unknown)}")
     r = Report()
     tt = TTFont(path)
     cmap = tt.getBestCmap()
@@ -122,7 +131,8 @@ def check_font(path, glyphset=None, kern_pairs=KERN_PAIRS, min_line_height=1.2):
         gs[name].draw(bp)
         if bp.bounds is None:
             blank.append(f"U+{cp:04X}")
-    r.check(not blank, "printing characters with no outline: " + " ".join(blank))
+    if "ink" not in skip:
+        r.check(not blank, "printing characters with no outline: " + " ".join(blank))
 
     # On-curve points within 2 units of a vertical zone are almost always merge debris.
     # Mirrors FontBakery's outline_alignment_miss: baseline, typo ascender/descender,
@@ -143,17 +153,20 @@ def check_font(path, glyphset=None, kern_pairs=KERN_PAIRS, min_line_height=1.2):
         s, j = outline_problems(rp.value)
         short += [f"{name}@({p[0]:.0f},{p[1]:.0f})" for p in s]
         jaggy += [f"{name}@({p[0]:.0f},{p[1]:.0f})" for p in j]
-    r.check(not near_miss, "on-curve points just off a vertical zone: " + " ".join(near_miss))
-    r.check(not short, "short segments: " + " ".join(short))
-    r.check(not jaggy, "jaggy joins: " + " ".join(jaggy))
+    if "zones" not in skip:
+        r.check(not near_miss, "on-curve points just off a vertical zone: " + " ".join(near_miss))
+    if "short-segments" not in skip:
+        r.check(not short, "short segments: " + " ".join(short))
+    if "jaggy" not in skip:
+        r.check(not jaggy, "jaggy joins: " + " ".join(jaggy))
 
     font = hb.Font(hb.Face(hb.Blob.from_file_path(path)))
     has = lambda *cps: all(cp in cmap for cp in cps)  # noqa: E731
-    if has(ord("i"), ord("j"), 0x0303, 0x0301):
+    if "ccmp" not in skip and has(ord("i"), ord("j"), 0x0303, 0x0301):
         # No precomposed forms exist for these, so HarfBuzz must use ccmp and mark attachment.
         names, _ = _shape(font, "ĩj́")
         r.check(names[0] == "dotlessi" and names[2] in ("dotlessj", "uni0237"), f"ccmp dotless i/j: {names}")
-    if has(ord("x"), ord("X"), 0x0301):
+    if "marks" not in skip and has(ord("x"), ord("X"), 0x0301):
         _, pos = _shape(font, "x́")
         _, pos_cap = _shape(font, "X́")
         r.check(len(pos) == 2 and len(pos_cap) == 2 and pos[1].y_offset == 0 and pos_cap[1].y_offset > 150,
