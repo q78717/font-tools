@@ -1,4 +1,4 @@
-from rvfont import checks
+from font_tools import checks
 
 
 def test_clean_font_passes(font):

@@ -1,4 +1,4 @@
-from rvfont import palette
+from font_tools import palette
 
 
 def test_base_colours_match_the_rv_palette():

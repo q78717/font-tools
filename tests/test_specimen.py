@@ -3,7 +3,7 @@ import plistlib
 
 import pytest
 
-from rvfont import specimen
+from font_tools import specimen
 
 
 def test_fill_inlines_fonts_and_values(font, tmp_path):

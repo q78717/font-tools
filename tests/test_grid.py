@@ -1,6 +1,6 @@
 from PIL import Image
 
-from rvfont import grid
+from font_tools import grid
 
 
 def test_grid_size(font, tmp_path):

@@ -1,6 +1,6 @@
 import json
 
-from rvfont import shaping
+from font_tools import shaping
 
 
 def test_shape_names(font):

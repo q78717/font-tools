@@ -1,4 +1,4 @@
-"""The rv palette (q78717.github.io) as RGB tuples for raster proofs and images."""
+"""The site palette (q78717.github.io) as RGB tuples for raster proofs and images."""
 
 NAVY = (13, 27, 42)        # #0d1b2a  text
 OFF = (245, 243, 238)      # #f5f3ee  background

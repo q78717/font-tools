@@ -1,8 +1,8 @@
 # font-tools
 
-Shared tooling for the rv font family repos ([Fjellrune](https://github.com/q78717/font-fjellrune), [Rondel](https://github.com/q78717/font-rondel), [Vektra](https://github.com/q78717/font-vektra), Arclight). It has three parts:
+Shared tooling for the font family repos ([Fjellrune](https://github.com/q78717/font-fjellrune), [Rondel](https://github.com/q78717/font-rondel), [Vektra](https://github.com/q78717/font-vektra), Arclight). It has three parts:
 
-- **`rvfont`**: a Python package for raster proofs, glyph grids, README images, shaping checks, font smoke tests and filling specimen templates.
+- **`font_tools`**: a Python package for raster proofs, glyph grids, README images, shaping checks, font smoke tests and filling specimen templates.
 - **Reusable GitHub workflows** for build, specimen site and release.
 - **A shared Makefile include** with the `build`, `test`, `qa`, `proof`, `images` and `update` targets.
 
@@ -22,7 +22,7 @@ Nothing in this repo is needed to compile the fonts.
 `requirements.in` / `requirements.txt`:
 
 ```
-rv-font-tools @ git+https://github.com/q78717/font-tools@v0.1.0
+font-tools @ git+https://github.com/q78717/font-tools@v0.2.0
 ```
 
 `Makefile` (the family keeps `help`, `venv` and `clean`; the rest comes from the include):
@@ -34,10 +34,10 @@ GF_FONTS = fonts/ttf/Vektra-Regular.ttf
 UNIVERSAL_FONTS =
 FONT_VENV ?= $(if $(wildcard ../.venv-fonts/bin/python),../.venv-fonts,venv)
 ...
-.rvfont.mk: $(FONT_VENV)/touchfile
-	$(FONT_VENV)/bin/rvfont makefile > $@
+.font-tools.mk: $(FONT_VENV)/touchfile
+	$(FONT_VENV)/bin/font-tools makefile > $@
 ifneq ($(filter-out help venv clean,$(MAKECMDGOALS)),)
-include .rvfont.mk
+include .font-tools.mk
 endif
 ```
 
@@ -47,7 +47,7 @@ endif
 on: { workflow_dispatch: {}, pull_request: {}, push: { branches: [main] } }
 jobs:
   build:
-    uses: q78717/font-tools/.github/workflows/build.yml@v0.1.0
+    uses: q78717/font-tools/.github/workflows/build.yml@v0.2.0
 ```
 
 `pages.yml` and `release.yml` work the same way. `release.yml` takes `family` and `version`, and the caller grants the permissions (`pages: write` + `id-token: write`, or `contents: write`).
@@ -66,16 +66,16 @@ Keep `requirements.txt`, including the font-tools pin, the same in every family 
 ## CLI
 
 ```
-rvfont check-font fonts/ttf/Vektra-Regular.ttf --glyphset GF_Latin_Core
-rvfont check-shaping sources/tools/monogram_cases.json fonts/ttf/Rondel-Regular.ttf
-rvfont grid fonts/ttf/Vektra-Regular.ttf out/grid.png --all --guide 700 --guide 480
-rvfont proof fonts/ttf/Vektra-Regular.ttf out/proof.png 72 "AVATAR" "Type"
-rvfont makefile > .rvfont.mk
+font-tools check-font fonts/ttf/Vektra-Regular.ttf --glyphset GF_Latin_Core
+font-tools check-shaping sources/tools/monogram_cases.json fonts/ttf/Rondel-Regular.ttf
+font-tools grid fonts/ttf/Vektra-Regular.ttf out/grid.png --all --guide 700 --guide 480
+font-tools proof fonts/ttf/Vektra-Regular.ttf out/proof.png 72 "AVATAR" "Type"
+font-tools makefile > .font-tools.mk
 ```
 
 ## Releasing font-tools
 
-Bump `version` in `pyproject.toml` and `rvfont/__init__.py`, tag `vX.Y.Z`, push the tag, then update the pin in each family's `requirements.in`, `requirements.txt` and workflow `uses:` lines.
+Bump `version` in `pyproject.toml` and `font_tools/__init__.py`, tag `vX.Y.Z`, push the tag, then update the pin in each family's `requirements.in`, `requirements.txt` and workflow `uses:` lines.
 
 ## Development
 

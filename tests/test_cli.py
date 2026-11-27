@@ -3,7 +3,7 @@ import textwrap
 
 import pytest
 
-from rvfont import cli
+from font_tools import cli
 
 
 def test_makefile_prints_shared_targets(capsys):
@@ -35,7 +35,7 @@ def test_grid_and_proof(font, tmp_path):
 def test_makefile_include_works_with_make(tmp_path, capsys):
     """A family Makefile including the shared targets: `make -n` resolves every target."""
     cli.main(["makefile"])
-    (tmp_path / ".rvfont.mk").write_text(capsys.readouterr().out, encoding="utf-8")
+    (tmp_path / ".font-tools.mk").write_text(capsys.readouterr().out, encoding="utf-8")
     venv = tmp_path / "venv"
     (venv).mkdir()
     (venv / "touchfile").write_text("")
@@ -48,7 +48,7 @@ def test_makefile_include_works_with_make(tmp_path, capsys):
         UNIVERSAL_FONTS = fonts/ttf/TestRing-Regular.ttf
         FONT_VENV = {venv}
         FONT_QA_VENV = {venv}
-        include .rvfont.mk
+        include .font-tools.mk
         """))
     for target in ("build", "test", "qa", "proof", "images"):
         r = subprocess.run(["make", "-n", target], cwd=tmp_path, capture_output=True, text=True)

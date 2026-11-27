@@ -1,4 +1,4 @@
-"""`rvfont` command line: QA checks, proofs and the shared Makefile include."""
+"""`font-tools` command line: QA checks, proofs and the shared Makefile include."""
 import argparse
 import sys
 from importlib import resources
@@ -35,13 +35,13 @@ def _proof(a):
 
 
 def _makefile(a):
-    sys.stdout.write(resources.files("rvfont").joinpath("data/font.mk").read_text(encoding="utf-8"))
+    sys.stdout.write(resources.files("font_tools").joinpath("data/font.mk").read_text(encoding="utf-8"))
     return 0
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="rvfont", description=__doc__)
-    ap.add_argument("--version", action="version", version=f"rvfont {__version__}")
+    ap = argparse.ArgumentParser(prog="font-tools", description=__doc__)
+    ap.add_argument("--version", action="version", version=f"font-tools {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("check-font", help="outline, coverage, shaping and metrics smoke test")

@@ -1,5 +1,5 @@
-# Shared build targets for the rv font repos (googlefonts-project-template layout).
-# Written to .rvfont.mk by `rvfont makefile` from the font-tools version pinned in
+# Shared build targets for the font family repos (googlefonts-project-template layout).
+# Written to .font-tools.mk by `font-tools makefile` from the font-tools version pinned in
 # requirements.txt. Do not edit the copy; change font-tools and bump the pin.
 #
 # The including Makefile defines:

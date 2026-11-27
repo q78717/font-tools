@@ -1,5 +1,5 @@
-from rvfont import raster
-from rvfont.palette import NAVY, OFF
+from font_tools import raster
+from font_tools.palette import NAVY, OFF
 
 
 def test_line_height_follows_metrics(font):
