@@ -1,0 +1,31 @@
+name: Specimen site (reusable)
+
+# Called from each font repo's .github/workflows/pages.yml, which grants
+# `pages: write` and `id-token: write` and sets the concurrency group.
+
+on:
+  workflow_call:
+    inputs:
+      path:
+        description: "Folder to publish"
+        type: string
+        default: documentation/specimen
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ inputs.path }}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

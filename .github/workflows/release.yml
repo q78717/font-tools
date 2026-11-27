@@ -1,0 +1,57 @@
+name: Release (reusable)
+
+# Called from each font repo's .github/workflows/release.yml, which grants
+# `contents: write`. Zips the committed fonts, OFL and specimen and publishes a
+# GitHub Release with the caller's .github/release-notes.md.
+
+on:
+  workflow_call:
+    inputs:
+      family:
+        description: "Family name used in file names and the release title, e.g. Vektra"
+        type: string
+        required: true
+      version:
+        description: "Version, with or without a leading v, e.g. 2.000 or v2.000"
+        type: string
+        required: true
+      notes-file:
+        type: string
+        default: .github/release-notes.md
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Work out the version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          VER="${INPUT_VERSION#v}"
+          if [ -z "$VER" ]; then echo "::error::empty version"; exit 1; fi
+          echo "VER=$VER" >> "$GITHUB_ENV"
+          echo "TAG=v$VER" >> "$GITHUB_ENV"
+
+      - name: Package the committed fonts
+        env:
+          FAMILY: ${{ inputs.family }}
+        run: |
+          DIR="$FAMILY-$VER"
+          mkdir -p "$DIR"
+          cp -r fonts/ttf fonts/webfonts OFL.txt "$DIR"/
+          cp documentation/specimen/index.html "$DIR/$FAMILY-Specimen.html"
+          zip -qr "$DIR.zip" "$DIR"
+          echo "ZIP=$DIR.zip" >> "$GITHUB_ENV"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAMILY: ${{ inputs.family }}
+          NOTES: ${{ inputs.notes-file }}
+        run: >
+          gh release create "$TAG" "$ZIP"
+          --target "$GITHUB_SHA"
+          --title "$FAMILY $VER"
+          --notes-file "$NOTES"
