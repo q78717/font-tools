@@ -2,7 +2,8 @@ name: Release (reusable)
 
 # Called from each font repo's .github/workflows/release.yml, which grants
 # `contents: write`. Zips the committed fonts, OFL and specimen and publishes a
-# GitHub Release with the caller's .github/release-notes.md.
+# GitHub Release with the caller's .github/release-notes.md, whose
+# "What's in the zip" section is generated from the fonts (font-tools release-notes).
 
 on:
   workflow_call:
@@ -45,13 +46,25 @@ jobs:
           zip -qr "$DIR.zip" "$DIR"
           echo "ZIP=$DIR.zip" >> "$GITHUB_ENV"
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Write the release notes ("What's in the zip" generated from the fonts)
+        env:
+          FAMILY: ${{ inputs.family }}
+          NOTES: ${{ inputs.notes-file }}
+        run: |
+          # The font-tools version the family pins in requirements.txt.
+          pip install --quiet "$(grep '^font-tools @' requirements.txt)"
+          font-tools release-notes --family "$FAMILY" --notes "$NOTES" --out "$RUNNER_TEMP/release-notes.md"
+
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           FAMILY: ${{ inputs.family }}
-          NOTES: ${{ inputs.notes-file }}
         run: >
           gh release create "$TAG" "$ZIP"
           --target "$GITHUB_SHA"
           --title "$FAMILY $VER"
-          --notes-file "$NOTES"
+          --notes-file "$RUNNER_TEMP/release-notes.md"

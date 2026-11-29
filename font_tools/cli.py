@@ -71,6 +71,18 @@ def _gf_check(a):
     return gf_check(a.repo, exclude=a.exclude or (), fontspector=a.fontspector)
 
 
+def _release_notes(a):
+    from .notes import release_notes
+    text = open(a.notes, encoding="utf-8").read() if a.notes else ""
+    out = release_notes(text, a.family, a.fonts)
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as f:
+            f.write(out)
+    else:
+        sys.stdout.write(out)
+    return 0
+
+
 def _sync(a):
     from .sync import sync, tag
     changed = sync(a.repo, check=a.check)
@@ -150,6 +162,13 @@ def main(argv=None):
     p.add_argument("-x", "--exclude", action="append", metavar="CHECK", help="fontspector check id to skip (repeatable)")
     p.add_argument("--fontspector", default="fontspector", help="fontspector binary")
     p.set_defaults(func=_gf_check)
+
+    p = sub.add_parser("release-notes", help="release notes with a generated \"What's in the zip\" section")
+    p.add_argument("--family", required=True)
+    p.add_argument("--notes", help="hand-written notes (e.g. .github/release-notes.md)")
+    p.add_argument("--fonts", default="fonts", help="folder with ttf/ and webfonts/")
+    p.add_argument("--out", help="write here instead of stdout")
+    p.set_defaults(func=_release_notes)
 
     p = sub.add_parser("sync", help="write the shared repo boilerplate (workflows, requirements, Makefile)")
     p.add_argument("--repo", default=".", help="family repo (default: current folder)")

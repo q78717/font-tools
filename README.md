@@ -19,7 +19,7 @@ Every move of build code into font-tools is checked with `font-tools compare`: b
 `requirements.in` / `requirements.txt`:
 
 ```
-font-tools @ git+https://github.com/q78717/font-tools@v0.9.0
+font-tools @ git+https://github.com/q78717/font-tools@v0.10.0
 ```
 
 `font-tools sync` writes the rest of the shared boilerplate from templates (`font_tools/data/repo/`): `.gitignore`, `requirements.in`, `requirements-qa.txt`, the font-tools pin in `requirements.txt`, the `build`, `pages` and `release` workflows (which call the reusable workflows here), and the `Makefile`. The Makefile keeps only the family's description comment and its settings block:
@@ -60,6 +60,7 @@ font-tools add-stat fonts/ttf fonts/webfonts   # STAT for static fonts, refresh 
 font-tools compare old/fonts new/fonts         # same fonts? (ignores timestamps)
 font-tools metadata [--check]                  # Google Fonts METADATA.pb (needs gftools)
 font-tools gf-check -x googlefonts/tofu        # fontspector googlefonts on a google/fonts-style copy
+font-tools release-notes --family Vektra --notes .github/release-notes.md   # generated "What's in the zip"
 ```
 
 ## Releasing font-tools
