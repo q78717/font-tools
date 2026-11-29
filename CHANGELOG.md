@@ -2,6 +2,10 @@
 
 Versions are git tags; family repos pin them in `requirements.txt` (`font-tools @ git+https://github.com/q78717/font-tools@vX.Y.Z`) and update with `font-tools sync`.
 
+## v0.12.0 (2026-11-29)
+- Release zip includes fonts/variable when a family has a variable font
+- release-notes lists the variable fonts with their axis ranges
+
 ## v0.11.0 (2026-11-29)
 - v0.11.0: shared specimen shell (theme script, toggle, dark palette)
 

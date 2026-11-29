@@ -42,6 +42,7 @@ jobs:
           DIR="$FAMILY-$VER"
           mkdir -p "$DIR"
           cp -r fonts/ttf fonts/webfonts OFL.txt "$DIR"/
+          if [ -d fonts/variable ]; then cp -r fonts/variable "$DIR"/; fi
           cp documentation/specimen/index.html "$DIR/$FAMILY-Specimen.html"
           zip -qr "$DIR.zip" "$DIR"
           echo "ZIP=$DIR.zip" >> "$GITHUB_ENV"

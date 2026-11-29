@@ -3,7 +3,8 @@
 The hand-written notes (.github/release-notes.md) say what changed. The
 "What's in the zip" section is generated from the files the release
 workflow zips, so it cannot go stale: the TTFs and WOFF2s with their
-weights, the glyph count, the specimen and the license. A "**What's in the
+weights, the variable fonts (fonts/variable) with their axis ranges, the
+glyph count, the specimen and the license. A "**What's in the
 zip**" or "**Files**" section in the notes is replaced; otherwise the
 generated one is appended.
 """
@@ -32,6 +33,16 @@ def zip_section(family, fonts_dir="fonts"):
              f"- `ttf/`: {names(ttfs)} for desktop apps ({weight_text}; {glyphs} glyphs)"]
     if woffs:
         lines.append(f"- `webfonts/`: {names(woffs)} for websites")
+    vfs = sorted(glob.glob(os.path.join(fonts_dir, "variable", "*.ttf")))
+    if vfs:
+        axes = []
+        for p in vfs:
+            fvar = TTFont(p)["fvar"]
+            axes += [f"{a.axisTag} {a.minValue:g}-{a.maxValue:g}" for a in fvar.axes]
+        vwoffs = sorted(glob.glob(os.path.join(fonts_dir, "variable", "*.woff2")))
+        web = f" and {names(vwoffs)}" if vwoffs else ""
+        lines.append(f"- `variable/`: {names(vfs)}{web}, variable font ({', '.join(dict.fromkeys(axes))}): "
+                     "every weight in one file")
     lines += [f"- `{family}-Specimen.html`: self-contained interactive specimen, works offline",
               "- `OFL.txt`: SIL Open Font License 1.1"]
     return "\n".join(lines) + "\n"

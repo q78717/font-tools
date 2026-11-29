@@ -52,3 +52,26 @@ def test_appended_when_missing_and_cli(tmp_path, capsys):
     assert cli.main(["release-notes", "--family", "Test", "--notes", str(notes), "--fonts", fonts]) == 0
     out = capsys.readouterr().out
     assert out.startswith("**Test 1.000**\n\n**What's in the zip**") and "Regular 400" in out
+
+
+def test_variable_fonts_are_listed_with_their_axes(tmp_path):
+    from fontTools.ttLib import newTable
+    from fontTools.ttLib.tables._f_v_a_r import Axis
+    fonts = _fonts(tmp_path)
+    (tmp_path / "fonts" / "variable").mkdir()
+    vf = make_font(tmp_path / "fonts" / "variable" / "Test[wght].ttf")
+    f = TTFont(vf)
+    axis = Axis()
+    axis.axisTag, axis.minValue, axis.defaultValue, axis.maxValue = "wght", 300, 400, 700
+    axis.axisNameID = f["name"].addName("Weight")
+    f["fvar"] = newTable("fvar")
+    f["fvar"].axes, f["fvar"].instances = [axis], []
+    f.save(vf)
+    (tmp_path / "fonts" / "variable" / "Test[wght].woff2").write_bytes(b"")
+    s = zip_section("Test", fonts)
+    assert "- `variable/`: `Test[wght].ttf` and `Test[wght].woff2`, variable font (wght 300-700)" in s
+    assert "`Test[wght].ttf`" not in s.split("variable/")[0], "the variable font is not listed under ttf/"
+
+
+def test_no_variable_line_without_variable_fonts(tmp_path):
+    assert "variable/" not in zip_section("Test", _fonts(tmp_path))
