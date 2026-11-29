@@ -2,6 +2,9 @@
 
 Versions are git tags; family repos pin them in `requirements.txt` (`font-tools @ git+https://github.com/q78717/font-tools@vX.Y.Z`) and update with `font-tools sync`.
 
+## v0.12.1 (2026-11-29)
+- font_tools.__version__ was still 0.11.0 in v0.12.0, so `font-tools sync` pinned the old tag; a test now keeps it equal to pyproject
+
 ## v0.12.0 (2026-11-29)
 - Release zip includes fonts/variable when a family has a variable font
 - release-notes lists the variable fonts with their axis ranges

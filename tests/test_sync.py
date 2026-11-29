@@ -102,3 +102,13 @@ def test_missing_settings_is_an_error(tmp_path):
     (tmp_path / "Makefile").write_text("FAMILY = X\n")
     with pytest.raises(ValueError, match="SOURCES"):
         sync(str(tmp_path))
+
+
+def test_package_version_matches_pyproject():
+    """`font-tools sync` pins families to v{__version__}; it must be the released version."""
+    import os
+    import tomllib
+    import font_tools
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "pyproject.toml"), "rb") as f:
+        assert font_tools.__version__ == tomllib.load(f)["project"]["version"]
