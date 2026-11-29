@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "font-tools"
-version = "0.10.0"
+version = "0.11.0"
 description = "Shared proofing, specimen, QA, packaging and build helpers for the font family repos"
 readme = "README.md"
 license = "Apache-2.0"
@@ -31,4 +31,4 @@ Repository = "https://github.com/q78717/font-tools"
 packages = ["font_tools"]
 
 [tool.setuptools.package-data]
-font_tools = ["data/*.mk", "data/repo/*", "data/repo/workflows/*"]
+font_tools = ["data/*.mk", "data/repo/*", "data/repo/workflows/*", "data/specimen/*"]

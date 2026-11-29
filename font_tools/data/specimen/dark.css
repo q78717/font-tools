@@ -1,0 +1,10 @@
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0d1b2a; --panel: #13263a; --ink: #f5f3ee; --muted: rgba(245, 243, 238, 0.70);
+    --rule: rgba(245, 243, 238, 0.14); --denim: #8fb0e0; --red: #d72638; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0d1b2a; --panel: #13263a; --ink: #f5f3ee; --muted: rgba(245, 243, 238, 0.70);
+  --rule: rgba(245, 243, 238, 0.14); --denim: #8fb0e0; --red: #d72638; color-scheme: dark;
+}

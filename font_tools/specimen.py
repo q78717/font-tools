@@ -1,8 +1,27 @@
-"""Fill a family's specimen template: inline fonts as base64 and substitute __PLACEHOLDERS__."""
+"""Fill a family's specimen template: inline fonts as base64 and substitute __PLACEHOLDERS__.
+
+The parts every family's specimen shares are snippets in data/specimen/, filled
+wherever a template has their placeholder: __RV_HEAD_SCRIPT__ (saved theme and
+embedded mode, before first paint), __RV_TOGGLE_SCRIPT__ (light/dark toggle that
+follows the q78717.github.io wrapper when embedded), __RV_DARK_PALETTE__ (the
+site palette's dark tokens) and __RV_TOGGLE_CSS__ (the toggle button).
+"""
 import base64
 import json
 import os
 import plistlib
+from importlib import resources
+
+SHELL = {
+    "__RV_HEAD_SCRIPT__": "head.js",
+    "__RV_TOGGLE_SCRIPT__": "toggle.js",
+    "__RV_DARK_PALETTE__": "dark.css",
+    "__RV_TOGGLE_CSS__": "toggle.css",
+}
+
+
+def shell_snippet(name):
+    return resources.files("font_tools").joinpath("data/specimen", name).read_text(encoding="utf-8")
 
 
 def b64(path):
@@ -33,6 +52,9 @@ def fill(template, out, fonts=None, values=None):
     """
     with open(template, encoding="utf-8") as fh:
         t = fh.read()
+    for key, name in SHELL.items():         # shared shell first; optional per template
+        if key in t:
+            t = t.replace(key, shell_snippet(name))
     subs = [(k, b64(v)) for k, v in (fonts or {}).items()] + [(k, str(v)) for k, v in (values or {}).items()]
     for key, val in subs:
         if key not in t:

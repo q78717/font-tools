@@ -10,6 +10,8 @@ Shared tooling for the font family repos ([Fjellrune](https://github.com/q78717/
 
 Since v0.5.0 font-tools may hold build code shared by the families: the STAT step (`font-tools add-stat`) and, since v0.6.0, the vertical metrics (`font_tools.metrics`: ink extents for win, line padded evenly to 1.2 em for hhea/typo), and, since v0.7.0, profile-based auto-kerning (`font_tools.kern`: profiles, pair values, UFO kerning groups; each family keeps its own tuning), and, since v0.8.0, the shared UFO font info (`font_tools.ufo.set_font_info`: names, version, copyright, OFL license, OS/2 basics) and outline helpers (`font_tools.outline`: flatten, bounds, area, union, production names), and, since v0.9.0, the Latin Core accent rules (`font_tools.accents`: which composites exist and what they are made of, glyph names, the ccmp feature, kerning groups; each family keeps its own mark drawings and anchor positions), so a family's `sources/build.sh` needs the font-tools version pinned in its `requirements.txt`, like gftools. Google Fonts is not affected: it rebuilds a family from the committed UFOs with `gftools builder sources/config.yaml` and never runs `build.sh`.
 
+The specimen templates share the theme script, toggle button and dark palette through `__RV_*__` placeholders that `font_tools.specimen.fill` fills (since v0.11.0).
+
 What stays in each family repo: the glyph drawings in `sources/build_<family>.py`, the committed UFOs, `sources/config*.yaml`, `sources/specimen_template.html` and the family-specific part of `sources/build_specimen.py`.
 
 Every move of build code into font-tools is checked with `font-tools compare`: build the family before and after, and the fonts must be identical.
@@ -19,7 +21,7 @@ Every move of build code into font-tools is checked with `font-tools compare`: b
 `requirements.in` / `requirements.txt`:
 
 ```
-font-tools @ git+https://github.com/q78717/font-tools@v0.10.0
+font-tools @ git+https://github.com/q78717/font-tools@v0.11.0
 ```
 
 `font-tools sync` writes the rest of the shared boilerplate from templates (`font_tools/data/repo/`): `.gitignore`, `requirements.in`, `requirements-qa.txt`, the font-tools pin in `requirements.txt`, the `build`, `pages` and `release` workflows (which call the reusable workflows here), and the `Makefile`. The Makefile keeps only the family's description comment and its settings block:

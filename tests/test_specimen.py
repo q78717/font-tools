@@ -36,3 +36,26 @@ def test_kern_pairs(tmp_path):
 
 def test_to_json_compact():
     assert specimen.to_json({"a": [1, "é"]}, ensure_ascii=False) == '{"a":[1,"é"]}'
+
+
+def test_shared_shell_snippets_fill_their_placeholders(tmp_path):
+    from font_tools.specimen import SHELL, fill, shell_snippet
+    tpl = tmp_path / "t.html"
+    tpl.write_text("<style>__RV_DARK_PALETTE__\n__RV_TOGGLE_CSS__</style>"
+                   "<script>__RV_HEAD_SCRIPT__</script><body><script>__RV_TOGGLE_SCRIPT__</script>__X__")
+    out = tmp_path / "o.html"
+    fill(str(tpl), str(out), values={"__X__": "ok"})
+    html = out.read_text()
+    assert "__RV_" not in html and html.endswith("ok")
+    assert 'data-theme="dark"' in shell_snippet("dark.css") and "#13263a" in shell_snippet("dark.css")
+    assert "rv-theme-ready" in shell_snippet("toggle.js") and ".rv-toggle" in shell_snippet("toggle.css")
+    assert set(SHELL.values()) == {"head.js", "toggle.js", "dark.css", "toggle.css"}
+
+
+def test_templates_without_shell_placeholders_still_fill(tmp_path):
+    from font_tools.specimen import fill
+    tpl = tmp_path / "t.html"
+    tpl.write_text("<p>__X__</p>")
+    out = tmp_path / "o.html"
+    fill(str(tpl), str(out), values={"__X__": "y"})
+    assert out.read_text() == "<p>y</p>"
