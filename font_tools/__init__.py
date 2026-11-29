@@ -5,4 +5,4 @@ step does). Google Fonts is unaffected: it rebuilds from the committed UFOs with
 gftools builder and never runs a family's build.sh.
 """
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
