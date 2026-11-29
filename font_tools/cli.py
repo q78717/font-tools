@@ -35,6 +35,56 @@ def _proof(a):
     return 0
 
 
+def _compare(a):
+    from .compare import compare_paths
+    changed = 0
+    for rel, diffs in compare_paths(a.old, a.new).items():
+        if diffs:
+            changed += 1
+            print(f"{rel}: differs")
+            for d in diffs:
+                print(f"  {d}")
+        else:
+            print(f"{rel}: same")
+    return 1 if changed else 0
+
+
+def _add_stat(a):
+    from .stat import add_stat
+    for p in add_stat(a.ttf_dir, a.web_dir):
+        print("STAT added:", p)
+    return 0
+
+
+def _metadata(a):
+    from .gfmetadata import write_metadata
+    changed = write_metadata(a.repo, check=a.check, category=a.category, designer=a.designer)
+    if a.check:
+        print("METADATA.pb differs (run `font-tools metadata`)" if changed else "METADATA.pb up to date")
+        return 1 if changed else 0
+    print("wrote METADATA.pb" if changed else "METADATA.pb up to date")
+    return 0
+
+
+def _gf_check(a):
+    from .gfmetadata import gf_check
+    return gf_check(a.repo, exclude=a.exclude or (), fontspector=a.fontspector)
+
+
+def _sync(a):
+    from .sync import sync, tag
+    changed = sync(a.repo, check=a.check)
+    if a.check:
+        for p in changed:
+            print(f"{p}: differs from font-tools {tag()} (run `font-tools sync`)")
+        print("repo boilerplate in sync" if not changed else f"{len(changed)} file(s) out of sync")
+        return 1 if changed else 0
+    for p in changed:
+        print(f"wrote {p}")
+    print(f"repo boilerplate in sync with font-tools {tag()}" if not changed else f"{len(changed)} file(s) updated")
+    return 0
+
+
 def _makefile(a):
     sys.stdout.write(resources.files("font_tools").joinpath("data/font.mk").read_text(encoding="utf-8"))
     return 0
@@ -77,6 +127,34 @@ def main(argv=None):
     p.add_argument("px", type=int)
     p.add_argument("texts", nargs="+")
     p.set_defaults(func=_proof)
+
+    p = sub.add_parser("compare", help="compare two builds (fonts or folders), ignoring timestamps")
+    p.add_argument("old")
+    p.add_argument("new")
+    p.set_defaults(func=_compare)
+
+    p = sub.add_parser("add-stat", help="add STAT to static TTFs and refresh their WOFF2 copies")
+    p.add_argument("ttf_dir")
+    p.add_argument("web_dir", nargs="?", help="where the .woff2 copies go (optional)")
+    p.set_defaults(func=_add_stat)
+
+    p = sub.add_parser("metadata", help="write the Google Fonts METADATA.pb (needs gftools)")
+    p.add_argument("--repo", default=".")
+    p.add_argument("--category", help="e.g. DISPLAY (default: keep the current one)")
+    p.add_argument("--designer", help="default: keep the current one")
+    p.add_argument("--check", action="store_true", help="only report whether it would change (exit 1)")
+    p.set_defaults(func=_metadata)
+
+    p = sub.add_parser("gf-check", help="fontspector googlefonts profile on a google/fonts-style copy, METADATA.pb included")
+    p.add_argument("--repo", default=".")
+    p.add_argument("-x", "--exclude", action="append", metavar="CHECK", help="fontspector check id to skip (repeatable)")
+    p.add_argument("--fontspector", default="fontspector", help="fontspector binary")
+    p.set_defaults(func=_gf_check)
+
+    p = sub.add_parser("sync", help="write the shared repo boilerplate (workflows, requirements, Makefile)")
+    p.add_argument("--repo", default=".", help="family repo (default: current folder)")
+    p.add_argument("--check", action="store_true", help="only report files that differ (exit 1)")
+    p.set_defaults(func=_sync)
 
     p = sub.add_parser("makefile", help="print the shared Makefile include")
     p.set_defaults(func=_makefile)

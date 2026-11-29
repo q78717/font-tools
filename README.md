@@ -2,55 +2,38 @@
 
 Shared tooling for the font family repos ([Fjellrune](https://github.com/q78717/font-fjellrune), [Rondel](https://github.com/q78717/font-rondel), [Vektra](https://github.com/q78717/font-vektra), Arclight). It has three parts:
 
-- **`font_tools`**: a Python package for raster proofs, glyph grids, README images, shaping checks, font smoke tests and filling specimen templates.
+- **`font_tools`**: a Python package for raster proofs, glyph grids, README images, shaping checks, font smoke tests, filling specimen templates, the STAT step for static fonts, build comparison, Google Fonts packaging and repo boilerplate.
 - **Reusable GitHub workflows** for build, specimen site and release.
-- **A shared Makefile include** with the `build`, `test`, `qa`, `proof`, `images` and `update` targets.
+- **A shared Makefile include** with the `build`, `test`, `qa`, `proof`, `images`, `update` and `sync-check` targets.
 
-## What stays in each family repo
+## Build code and Google Fonts
 
-Google Fonts rebuilds a family from its repo alone, running `gftools builder sources/config.yaml` on the committed UFOs. So anything that writes a UFO or changes a font binary stays in the family repo:
+Since v0.5.0 font-tools may hold build code shared by the families (first the STAT step, `font-tools add-stat`), so a family's `sources/build.sh` needs the font-tools version pinned in its `requirements.txt`, like gftools. Google Fonts is not affected: it rebuilds a family from the committed UFOs with `gftools builder sources/config.yaml` and never runs `build.sh`.
 
-- `sources/build_<family>.py`: the glyph code that writes the UFO
-- `sources/config*.yaml`: the gftools builder recipe
-- `sources/tools/add_stat.py`: the STAT table for static fonts
-- `sources/specimen_template.html` and the glyph-data part of `sources/build_specimen.py`
+What stays in each family repo: the glyph drawings in `sources/build_<family>.py`, the committed UFOs, `sources/config*.yaml`, `sources/specimen_template.html` and the family-specific part of `sources/build_specimen.py`.
 
-Nothing in this repo is needed to compile the fonts.
+Every move of build code into font-tools is checked with `font-tools compare`: build the family before and after, and the fonts must be identical.
 
 ## Use in a family repo
 
 `requirements.in` / `requirements.txt`:
 
 ```
-font-tools @ git+https://github.com/q78717/font-tools@v0.4.0
+font-tools @ git+https://github.com/q78717/font-tools@v0.5.0
 ```
 
-`Makefile` (the family keeps `help`, `venv` and `clean`; the rest comes from the include):
+`font-tools sync` writes the rest of the shared boilerplate from templates (`font_tools/data/repo/`): `.gitignore`, `requirements.in`, `requirements-qa.txt`, the font-tools pin in `requirements.txt`, the `build`, `pages` and `release` workflows (which call the reusable workflows here), and the `Makefile`. The Makefile keeps only the family's description comment and its settings block:
 
 ```make
+# --- family settings (kept by font-tools sync) ---
 FAMILY = Vektra
-SOURCES = sources/build_vektra.py ...
+SOURCES = sources/build_vektra.py sources/build_specimen.py sources/specimen_template.html $(wildcard sources/config*.yaml)
 GF_FONTS = fonts/ttf/Vektra-Regular.ttf
 UNIVERSAL_FONTS =
-FONT_VENV ?= $(if $(wildcard ../.venv-fonts/bin/python),../.venv-fonts,venv)
-...
-.font-tools.mk: $(FONT_VENV)/touchfile
-	$(FONT_VENV)/bin/font-tools makefile > $@
-ifneq ($(filter-out help venv clean,$(MAKECMDGOALS)),)
-include .font-tools.mk
-endif
+# --- end family settings ---
 ```
 
-`.github/workflows/build.yml`:
-
-```yaml
-on: { workflow_dispatch: {}, pull_request: {}, push: { branches: [main] } }
-jobs:
-  build:
-    uses: q78717/font-tools/.github/workflows/build.yml@v0.4.0
-```
-
-`pages.yml` and `release.yml` work the same way. `release.yml` takes `family` and `version`, and the caller grants the permissions (`pages: write` + `id-token: write`, or `contents: write`).
+`make sync-check` (`font-tools sync --check`) fails when a repo drifts from the templates. `release.yml` takes `family` and `version`, and the caller grants the permissions (`pages: write` + `id-token: write`, or `contents: write`).
 
 ## One venv for every family
 
@@ -72,11 +55,16 @@ font-tools check-shaping sources/tools/monogram_cases.json fonts/ttf/Rondel-Regu
 font-tools grid fonts/ttf/Vektra-Regular.ttf out/grid.png --all --guide 700 --guide 480
 font-tools proof fonts/ttf/Vektra-Regular.ttf out/proof.png 72 "AVATAR" "Type"
 font-tools makefile > .font-tools.mk
+font-tools sync [--check]                      # repo boilerplate from the templates
+font-tools add-stat fonts/ttf fonts/webfonts   # STAT for static fonts, refresh WOFF2
+font-tools compare old/fonts new/fonts         # same fonts? (ignores timestamps)
+font-tools metadata [--check]                  # Google Fonts METADATA.pb (needs gftools)
+font-tools gf-check -x googlefonts/tofu        # fontspector googlefonts on a google/fonts-style copy
 ```
 
 ## Releasing font-tools
 
-Bump `version` in `pyproject.toml` and `font_tools/__init__.py`, tag `vX.Y.Z`, push the tag, then update the pin in each family's `requirements.in`, `requirements.txt` and workflow `uses:` lines.
+Bump `version` in `pyproject.toml` and `font_tools/__init__.py`, tag `vX.Y.Z` and push the tag. Then in each family repo, with the new version installed, run `font-tools sync`: it updates the pin in `requirements.in`, `requirements.txt` and the workflow `uses:` lines.
 
 ## Development
 

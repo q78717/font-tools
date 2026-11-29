@@ -50,6 +50,9 @@ jobs:
       - name: Build font
         run: make build
 
+      - name: Check the repo boilerplate matches font-tools
+        run: make sync-check
+
       - name: Check with fontspector
         run: make test
 

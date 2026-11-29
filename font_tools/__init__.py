@@ -1,8 +1,8 @@
-"""Shared proofing, specimen and QA helpers for the font family repos.
+"""Shared proofing, specimen, QA, packaging and build helpers for the font family repos.
 
-Nothing here writes UFO sources or font binaries: each family repo keeps its own
-build script, gftools builder recipe and STAT step, so Google Fonts can rebuild a
-family from that repo alone.
+Family repos pin this package by tag, so their build scripts may use it (the STAT
+step does). Google Fonts is unaffected: it rebuilds from the committed UFOs with
+gftools builder and never runs a family's build.sh.
 """
 
-__version__ = "0.3.0"
+__version__ = "0.5.0"

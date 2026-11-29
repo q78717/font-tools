@@ -58,4 +58,9 @@ update: $(FONT_VENV)/touchfile
 	git commit -m "Update requirements" requirements.txt
 	git push
 
-.PHONY: build test qa proof images update
+.PHONY: build test qa proof images update sync-check
+
+# The repo boilerplate (workflows, requirements, Makefile) must match the pinned
+# font-tools; `font-tools sync` rewrites it.
+sync-check: $(FONT_VENV)/touchfile
+	$(FONT_VENV)/bin/font-tools sync --check
