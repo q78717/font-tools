@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "font-tools"
-version = "0.8.0"
+version = "0.9.0"
 description = "Shared proofing, specimen, QA, packaging and build helpers for the font family repos"
 readme = "README.md"
 license = "Apache-2.0"
