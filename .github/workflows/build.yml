@@ -3,6 +3,7 @@ name: Build font and specimen (reusable)
 # Called from each font repo's .github/workflows/build.yml. Follows the
 # googlefonts-project-template workflow: make build, make test (fontspector, as
 # used by Google Fonts), make proof (diffenator3). Runs in the caller's checkout.
+# make test fails the job on any fontspector FAIL or ERROR.
 
 on:
   workflow_call:
@@ -51,7 +52,6 @@ jobs:
 
       - name: Check with fontspector
         run: make test
-        continue-on-error: true
 
       - name: Add the fontspector reports to the run summary
         if: always()

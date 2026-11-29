@@ -18,11 +18,19 @@ build.stamp: $(FONT_VENV)/touchfile $(SOURCES)
 	rm -rf fonts
 	./sources/build.sh && touch build.stamp
 
+# fontspector fails the target on any FAIL or ERROR (after writing every report).
+# googlefonts/repo/dirname_matches_nameid_1 is skipped: it expects the google/fonts
+# layout (ofl/<family>/), which a family's own repo (fonts/ttf/) never matches.
+FONTSPECTOR_GF_ARGS = --profile googlefonts -x googlefonts/repo/dirname_matches_nameid_1 -e fail -l warn --full-lists --succinct
+FONTSPECTOR_UNIVERSAL_ARGS = --profile universal -e fail -l warn --full-lists --succinct
+
 test: build.stamp
 	which fontspector || (echo "fontspector not found. Please install it with 'cargo binstall fontspector'." && exit 1)
 	mkdir -p out/ out/fontspector
-	for f in $(GF_FONTS); do n=$$(basename $$f .ttf); fontspector --profile googlefonts -l warn --full-lists --succinct --html out/fontspector/$$n-report.html --ghmarkdown out/fontspector/$$n-report.md --badges out/badges $$f || echo "::warning file=sources/config.yaml,title=fontspector failures::The fontspector QA check reported errors in $$n. Please check the generated report."; done
-	for f in $(UNIVERSAL_FONTS); do n=$$(basename $$f .ttf); fontspector --profile universal -l warn --full-lists --succinct --html out/fontspector/$$n-report.html --ghmarkdown out/fontspector/$$n-report.md $$f || echo "::warning title=fontspector failures::The fontspector QA check reported errors in $$n. Please check the generated report."; done
+	status=0; \
+	for f in $(GF_FONTS); do n=$$(basename $$f .ttf); fontspector $(FONTSPECTOR_GF_ARGS) --html out/fontspector/$$n-report.html --ghmarkdown out/fontspector/$$n-report.md --badges out/badges $$f || { status=1; echo "::error file=sources/config.yaml,title=fontspector failures::fontspector reported FAILs or ERRORs in $$n. See the report."; }; done; \
+	for f in $(UNIVERSAL_FONTS); do n=$$(basename $$f .ttf); fontspector $(FONTSPECTOR_UNIVERSAL_ARGS) --html out/fontspector/$$n-report.html --ghmarkdown out/fontspector/$$n-report.md $$f || { status=1; echo "::error title=fontspector failures::fontspector reported FAILs or ERRORs in $$n. See the report."; }; done; \
+	exit $$status
 
 $(FONT_QA_VENV)/touchfile: requirements-qa.txt
 	test -d $(FONT_QA_VENV) || python3 -m venv $(FONT_QA_VENV)
