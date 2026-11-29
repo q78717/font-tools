@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "font-tools"
-version = "0.6.0"
+version = "0.7.0"
 description = "Shared proofing, specimen, QA, packaging and build helpers for the font family repos"
 readme = "README.md"
 license = "Apache-2.0"
@@ -15,6 +15,7 @@ dependencies = [
     "freetype-py>=2.3",
     "Pillow>=10.1",
     "brotli>=1.1",
+    "numpy>=1.24",
 ]
 
 [project.optional-dependencies]

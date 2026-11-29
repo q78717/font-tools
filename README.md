@@ -8,7 +8,7 @@ Shared tooling for the font family repos ([Fjellrune](https://github.com/q78717/
 
 ## Build code and Google Fonts
 
-Since v0.5.0 font-tools may hold build code shared by the families: the STAT step (`font-tools add-stat`) and, since v0.6.0, the vertical metrics (`font_tools.metrics`: ink extents for win, line padded evenly to 1.2 em for hhea/typo), so a family's `sources/build.sh` needs the font-tools version pinned in its `requirements.txt`, like gftools. Google Fonts is not affected: it rebuilds a family from the committed UFOs with `gftools builder sources/config.yaml` and never runs `build.sh`.
+Since v0.5.0 font-tools may hold build code shared by the families: the STAT step (`font-tools add-stat`) and, since v0.6.0, the vertical metrics (`font_tools.metrics`: ink extents for win, line padded evenly to 1.2 em for hhea/typo), and, since v0.7.0, profile-based auto-kerning (`font_tools.kern`: profiles, pair values, UFO kerning groups; each family keeps its own tuning), so a family's `sources/build.sh` needs the font-tools version pinned in its `requirements.txt`, like gftools. Google Fonts is not affected: it rebuilds a family from the committed UFOs with `gftools builder sources/config.yaml` and never runs `build.sh`.
 
 What stays in each family repo: the glyph drawings in `sources/build_<family>.py`, the committed UFOs, `sources/config*.yaml`, `sources/specimen_template.html` and the family-specific part of `sources/build_specimen.py`.
 
@@ -19,7 +19,7 @@ Every move of build code into font-tools is checked with `font-tools compare`: b
 `requirements.in` / `requirements.txt`:
 
 ```
-font-tools @ git+https://github.com/q78717/font-tools@v0.6.0
+font-tools @ git+https://github.com/q78717/font-tools@v0.7.0
 ```
 
 `font-tools sync` writes the rest of the shared boilerplate from templates (`font_tools/data/repo/`): `.gitignore`, `requirements.in`, `requirements-qa.txt`, the font-tools pin in `requirements.txt`, the `build`, `pages` and `release` workflows (which call the reusable workflows here), and the `Makefile`. The Makefile keeps only the family's description comment and its settings block:
