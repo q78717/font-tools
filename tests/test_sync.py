@@ -107,8 +107,8 @@ def test_missing_settings_is_an_error(tmp_path):
 def test_package_version_matches_pyproject():
     """`font-tools sync` pins families to v{__version__}; it must be the released version."""
     import os
-    import tomllib
+    import re
     import font_tools
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    with open(os.path.join(root, "pyproject.toml"), "rb") as f:
-        assert font_tools.__version__ == tomllib.load(f)["project"]["version"]
+    text = open(os.path.join(root, "pyproject.toml"), encoding="utf-8").read()   # no tomllib on 3.10
+    assert font_tools.__version__ == re.search(r'^version = "([^"]+)"', text, re.M).group(1)
