@@ -2,6 +2,10 @@
 
 Versions are git tags; family repos pin them in `requirements.txt` (`font-tools @ git+https://github.com/q78717/font-tools@vX.Y.Z`) and update with `font-tools sync`.
 
+## v0.12.2 (2026-12-19)
+- Pillow 13.0.0 in the build and QA requirements (security fixes)
+- The build workflow pins setup-fontspector and cargo-binstall to commits instead of `main`
+
 ## v0.12.1 (2026-11-29)
 - font_tools.__version__ was still 0.11.0 in v0.12.0, so `font-tools sync` pinned the old tag; a test now keeps it equal to pyproject
 
