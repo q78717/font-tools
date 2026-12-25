@@ -6,6 +6,19 @@ Shared tooling for the font family repos ([Fjellrune](https://github.com/q78717/
 - **Reusable GitHub workflows** for build, specimen site and release.
 - **A shared Makefile include** with the `build`, `test`, `qa`, `proof`, `images`, `update` and `sync-check` targets.
 
+## Goals
+- One shared, tested toolchain for every font family repo, so fixes land once.
+- Keep each family's build reproducible and Google Fonts–ready.
+- Publish as a package on PyPI.
+
+## Features
+- `font_tools` Python package: proofs, glyph grids, README images, shaping checks, smoke tests, specimen templates, the STAT step, vertical metrics, accent rules, build comparison and Google Fonts packaging and checks (`gf-check`).
+- Reusable GitHub workflows for build, specimen site and release (variable fonts included).
+- Shared Makefile include (`build`, `test`, `qa`, `proof`, `images`, `update`, `sync-check`).
+
+## Status
+v0.12.2 (2026-12-19), used by all four families; PyPI publishing deferred. Open items: `todos.md`, section "font-tools".
+
 ## Build code and Google Fonts
 
 Since v0.5.0 font-tools may hold build code shared by the families: the STAT step (`font-tools add-stat`) and, since v0.6.0, the vertical metrics (`font_tools.metrics`: ink extents for win, line padded evenly to 1.2 em for hhea/typo), and, since v0.7.0, profile-based auto-kerning (`font_tools.kern`: profiles, pair values, UFO kerning groups; each family keeps its own tuning), and, since v0.8.0, the shared UFO font info (`font_tools.ufo.set_font_info`: names, version, copyright, OFL license, OS/2 basics) and outline helpers (`font_tools.outline`: flatten, bounds, area, union, production names), and, since v0.9.0, the Latin Core accent rules (`font_tools.accents`: which composites exist and what they are made of, glyph names, the ccmp feature, kerning groups; each family keeps its own mark drawings and anchor positions), so a family's `sources/build.sh` needs the font-tools version pinned in its `requirements.txt`, like gftools. Google Fonts is not affected: it rebuilds a family from the committed UFOs with `gftools builder sources/config.yaml` and never runs `build.sh`.
