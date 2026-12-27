@@ -9,7 +9,7 @@ Shared tooling for the font family repos ([Fjellrune](https://github.com/q78717/
 ## Goals
 - One shared, tested toolchain for every font family repo, so fixes land once.
 - Keep each family's build reproducible and Google Fonts–ready.
-- Publish as a package on PyPI.
+- Distributed from GitHub tags (`git+https://github.com/q78717/font-tools@vX.Y.Z`), not PyPI.
 
 ## Features
 - `font_tools` Python package: proofs, glyph grids, README images, shaping checks, smoke tests, specimen templates, the STAT step, vertical metrics, accent rules, build comparison and Google Fonts packaging and checks (`gf-check`).
@@ -17,7 +17,7 @@ Shared tooling for the font family repos ([Fjellrune](https://github.com/q78717/
 - Shared Makefile include (`build`, `test`, `qa`, `proof`, `images`, `update`, `sync-check`).
 
 ## Status
-v0.12.2 (2026-12-19), used by all four families; PyPI publishing deferred. Open items: `todos.md`, section "font-tools".
+v0.12.2 (2026-12-19), used by all four families. Open items: `todos.md`, section "font-tools".
 
 ## Build code and Google Fonts
 

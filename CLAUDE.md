@@ -10,3 +10,6 @@ Goals and features: README.md (its "Use in a family repo", "CLI" and "Releasing 
 - A change must keep every family's built fonts byte-identical unless the change is meant to alter them; say which in CHANGELOG.md.
 - Keep `__version__` and `pyproject.toml` in step (v0.12.0 shipped with a stale `__version__`).
 - CI actions stay pinned to commit SHAs.
+
+## Key Decisions
+- 2026-12-26: No PyPI. font-tools ships from GitHub tags only; family repos pin it with a `git+https` URL.
