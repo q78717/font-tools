@@ -41,8 +41,8 @@ def test_style_map(style, expected):
 
 
 def test_copyright_notice():
-    assert copyright_notice("Vektra", "font-vektra", 2027) == \
-        "Copyright 2027 The Vektra Project Authors (https://github.com/q78717/font-vektra)"
+    assert copyright_notice("Orvekt", "font-orvekt", 2027) == \
+        "Copyright 2027 The Orvekt Project Authors (https://github.com/q78717/font-orvekt)"
 
 
 def _square(pen):

@@ -1,6 +1,6 @@
 # font-tools: Claude Notes
 
-Goals and features: README.md (its "Use in a family repo", "CLI" and "Releasing font-tools" sections are the reference). Changes ship to four families: Arclight, Fjellrune, Rondel, Vektra.
+Goals and features: README.md (its "Use in a family repo", "CLI" and "Releasing font-tools" sections are the reference). Changes ship to four families: Arclight, Fjellrune, Rondel, Orvekt.
 
 ## Commands
 - Tests: `pip install -e ".[test]"` then `pytest` (Python 3.10–3.13 supported; no `tomllib` in code paths that 3.10 runs).

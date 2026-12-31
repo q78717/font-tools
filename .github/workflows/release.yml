@@ -9,7 +9,7 @@ on:
   workflow_call:
     inputs:
       family:
-        description: "Family name used in file names and the release title, e.g. Vektra"
+        description: "Family name used in file names and the release title, e.g. Orvekt"
         type: string
         required: true
       version:

@@ -1,6 +1,6 @@
 # font-tools
 
-Shared tooling for the font family repos ([Fjellrune](https://github.com/q78717/font-fjellrune), [Rondel](https://github.com/q78717/font-rondel), [Vektra](https://github.com/q78717/font-vektra), Arclight). It has three parts:
+Shared tooling for the font family repos ([Fjellrune](https://github.com/q78717/font-fjellrune), [Rondel](https://github.com/q78717/font-rondel), [Orvekt](https://github.com/q78717/font-orvekt), Arclight). It has three parts:
 
 - **`font_tools`**: a Python package for raster proofs, glyph grids, README images, shaping checks, font smoke tests, filling specimen templates, the STAT step for static fonts, build comparison, Google Fonts packaging and repo boilerplate.
 - **Reusable GitHub workflows** for build, specimen site and release.
@@ -41,9 +41,9 @@ font-tools @ git+https://github.com/q78717/font-tools@v0.11.0
 
 ```make
 # --- family settings (kept by font-tools sync) ---
-FAMILY = Vektra
-SOURCES = sources/build_vektra.py sources/build_specimen.py sources/specimen_template.html $(wildcard sources/config*.yaml)
-GF_FONTS = fonts/ttf/Vektra-Regular.ttf
+FAMILY = Orvekt
+SOURCES = sources/build_orvekt.py sources/build_specimen.py sources/specimen_template.html $(wildcard sources/config*.yaml)
+GF_FONTS = fonts/ttf/Orvekt-Regular.ttf
 UNIVERSAL_FONTS =
 # --- end family settings ---
 ```
@@ -55,8 +55,8 @@ UNIVERSAL_FONTS =
 The family Makefiles use `../.venv-fonts` (and `../.venv-fonts-qa` for FontBakery) when those folders exist, and fall back to `./venv` (and `./venv-test`) otherwise, which is what CI uses. To set up the shared venvs once, from the folder that holds the font repos:
 
 ```sh
-python3 -m venv .venv-fonts && .venv-fonts/bin/pip install -r font-vektra/requirements.txt
-python3 -m venv .venv-fonts-qa && .venv-fonts-qa/bin/pip install -r font-vektra/requirements-qa.txt
+python3 -m venv .venv-fonts && .venv-fonts/bin/pip install -r font-orvekt/requirements.txt
+python3 -m venv .venv-fonts-qa && .venv-fonts-qa/bin/pip install -r font-orvekt/requirements-qa.txt
 ```
 
 Keep `requirements.txt`, including the font-tools pin, the same in every family repo. Otherwise each repo reinstalls its own pins into the shared venv.
@@ -64,18 +64,18 @@ Keep `requirements.txt`, including the font-tools pin, the same in every family 
 ## CLI
 
 ```
-font-tools check-font fonts/ttf/Vektra-Regular.ttf --glyphset GF_Latin_Core
+font-tools check-font fonts/ttf/Orvekt-Regular.ttf --glyphset GF_Latin_Core
 font-tools check-font fonts/ttf/Arclight-*.ttf --kern To --skip short-segments
 font-tools check-shaping sources/tools/monogram_cases.json fonts/ttf/Rondel-Regular.ttf
-font-tools grid fonts/ttf/Vektra-Regular.ttf out/grid.png --all --guide 700 --guide 480
-font-tools proof fonts/ttf/Vektra-Regular.ttf out/proof.png 72 "AVATAR" "Type"
+font-tools grid fonts/ttf/Orvekt-Regular.ttf out/grid.png --all --guide 700 --guide 480
+font-tools proof fonts/ttf/Orvekt-Regular.ttf out/proof.png 72 "AVATAR" "Type"
 font-tools makefile > .font-tools.mk
 font-tools sync [--check]                      # repo boilerplate from the templates
 font-tools add-stat fonts/ttf fonts/webfonts   # STAT for static fonts, refresh WOFF2
 font-tools compare old/fonts new/fonts         # same fonts? (ignores timestamps)
 font-tools metadata [--check]                  # Google Fonts METADATA.pb (needs gftools)
 font-tools gf-check -x googlefonts/tofu        # fontspector googlefonts on a google/fonts-style copy
-font-tools release-notes --family Vektra --notes .github/release-notes.md   # generated "What's in the zip"
+font-tools release-notes --family Orvekt --notes .github/release-notes.md   # generated "What's in the zip"
 ```
 
 ## Releasing font-tools

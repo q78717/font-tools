@@ -3,7 +3,7 @@
 # requirements.txt. Do not edit the copy; change font-tools and bump the pin.
 #
 # The including Makefile defines:
-#   FAMILY           family name, e.g. Vektra
+#   FAMILY           family name, e.g. Orvekt
 #   SOURCES          files that trigger a rebuild
 #   GF_FONTS         fonts checked with the googlefonts profile
 #   UNIVERSAL_FONTS  extra fonts checked with the universal profile (may be empty)
